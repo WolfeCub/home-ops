@@ -24,7 +24,7 @@ spec:
           main:
             image:
               repository: searxng/searxng
-              tag: 2026.11.23-a7163d091
+              tag: 2026.12.18-f1f69fe65
             env:
               TZ: America/Toronto
               SEARXNG_BASE_URL: "https://search.${domain}/"
