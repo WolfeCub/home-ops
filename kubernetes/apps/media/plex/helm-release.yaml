@@ -30,7 +30,7 @@ spec:
           main:
             image:
               repository: ghcr.io/home-operations/plex
-              tag: 1.43.5.11079
+              tag: 1.43.6.11212
             securityContext:
               runAsUser: 568
               runAsGroup: 568
