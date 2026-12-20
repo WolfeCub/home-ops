@@ -33,12 +33,38 @@ spec:
               - -c
               - |
                 set -eu
-                uv pip install --system huggingface_hub
+                uv pip install --system huggingface_hub gguf
 
                 xargs -P 4 -L 1 hf download --local-dir /models <<'EOF'
                 unsloth/gemma-4-12B-it-qat-GGUF gemma-4-12B-it-qat-UD-Q4_K_XL.gguf mmproj-F16.gguf mtp-gemma-4-12B-it.gguf
                 ggml-org/GLM-OCR-GGUF GLM-OCR-Q8_0.gguf mmproj-GLM-OCR-Q8_0.gguf
                 audio-cpp/audio.cpp-gguf Kokoro-82M-GGUF/kokoro-82m-bf16.gguf
+                EOF
+
+                # Copy gemma's chat template with its tool declarations moved ahead of the
+                # system text. HA's system prompt varies per device (area line), and gemma's
+                # SWA cache can't roll back past it, so tools-first keeps ~3k tokens cacheable.
+                # Fails if the template's shape changes, e.g. after a model update.
+                python3 - <<'EOF'
+                from gguf import GGUFReader
+
+                field = GGUFReader("/models/gemma-4-12B-it-qat-UD-Q4_K_XL.gguf").fields["tokenizer.chat_template"]
+                t = bytes(field.parts[field.data[0]]).decode()
+
+                def line_start(marker, after=0):
+                    i = t.index(marker, after)
+                    return t.rindex("\n", 0, i) + 1
+
+                system_if = "{%- if messages and messages[0]['role'] in ['system', 'developer'] -%}"
+                tools_if = "{%- if tools -%}"
+                assert t.count(system_if) == 1 and t.count(tools_if) == 1
+                a = line_start(system_if)
+                b = line_start(tools_if)
+                c = line_start("'<turn|>\\n'", b)
+                assert a < b < c and "loop_messages = messages[1:]" in t[a:b] and "<|tool>" in t[b:c]
+
+                with open("/models/gemma4-tools-first.jinja", "w") as f:
+                    f.write(t[:a] + t[b:c] + t[a:b] + t[c:])
                 EOF
 
         containers:

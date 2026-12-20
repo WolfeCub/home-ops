@@ -33,6 +33,7 @@ data:
           --parallel 2 --kv-unified
           --flash-attn on
           --cache-type-k q8_0 --cache-type-v q8_0
+          --chat-template-file /models/gemma4-tools-first.jinja
         # llama.cpp has no cache priority and no way to keep unpinned requests off a
         # slot, so everything gets pinned: voice keeps its ~4.7k prompt in slot 0 and
         # the rest share slot 1, instead of a driveway title overwriting it.
