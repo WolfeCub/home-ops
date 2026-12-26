@@ -38,7 +38,7 @@ spec:
             dependsOn: dnsdist
             image:
               repository: ghcr.io/qdm12/gluetun
-              tag: v3.41.3
+              tag: v3.41.4
             env:
               VPN_TYPE: wireguard
               VPN_INTERFACE: wg0
@@ -60,7 +60,7 @@ spec:
           app:
             image:
               repository: ghcr.io/home-operations/qbittorrent
-              tag: 5.3.1
+              tag: 5.3.2
             env:
               PUID: 568
               PGID: 568
