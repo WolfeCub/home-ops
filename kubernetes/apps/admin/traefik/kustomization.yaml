@@ -6,5 +6,6 @@ resources:
   - traefik-config.yaml
   - certificate.yaml
   - tls-store.yaml
+  - skip-tls-verify.yaml
   - ingress-class.yaml
   - grafana-dashboards.yaml

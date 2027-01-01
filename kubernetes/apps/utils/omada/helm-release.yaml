@@ -28,17 +28,28 @@ spec:
               tag: 6.3.0.111-openj9
             env:
               TZ: America/Toronto
-              SSL_CERT_NAME: tls.crt
-              SSL_KEY_NAME: tls.key
 
     defaultPodOptions:
       hostNetwork: true
+
+    ingress:
+      main:
+        enabled: true
+        className: traefik
+        hosts:
+          - host: "omada.${domain}"
+            paths:
+              - path: /
+                pathType: Prefix
+                service:
+                  identifier: main
 
     service:
       main:
         controller: main
         annotations:
           traefik.ingress.kubernetes.io/service.serversscheme: https
+          traefik.ingress.kubernetes.io/service.serverstransport: admin-skip-tls-verify@kubernetescrd
         ports:
           http:
             port: 8043
@@ -53,8 +64,3 @@ spec:
             subPath: data
           - path: /opt/tplink/EAPController/logs
             subPath: logs
-      tls:
-        type: secret
-        name: omada-tls
-        globalMounts:
-          - path: /cert

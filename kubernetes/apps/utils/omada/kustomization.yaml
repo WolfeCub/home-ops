@@ -4,5 +4,3 @@ kind: Kustomization
 resources:
   - helm-release.yaml
   - config-pvc.yaml
-  - certificate.yaml
-  - ingress.yaml
